@@ -2,12 +2,13 @@ name = "opcord-signaling"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+preview_urls = false
 
 # Set this to your GitHub Pages origin after deploying, e.g.
 # ALLOWED_ORIGINS = "https://hagmulla.github.io"
 # Multiple origins: comma-separated. Empty = allow any origin (dev only).
 [vars]
-ALLOWED_ORIGINS = ""
+ALLOWED_ORIGINS = "https://hagmulla.github.io"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
