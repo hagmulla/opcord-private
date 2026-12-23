@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src wss:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<title>OpCord Private — Friends VC</title>
+<meta name="description" content="Private invite-code voice chat for friends. Encrypted peer-to-peer voice and text.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%235865f2'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div id="joinScreen" class="join-screen">
+  <main class="join-card">
+    <div class="logo">O</div>
+    <h1>OpCord Private</h1>
+    <p class="tagline">Private VC for you and your friends.<br>Invite code only. No account. No email.</p>
+    <label>Username
+      <input id="username" maxlength="24" autocomplete="nickname" placeholder="e.g. Op">
+    </label>
+    <label>Invite code
+      <input id="roomCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XX">
+    </label>
+    <div class="row">
+      <button id="createBtn" class="btn primary">Create private room</button>
+      <button id="joinBtn" class="btn">Join with code</button>
+    </div>
+    <details>
+      <summary>Connection / privacy settings</summary>
+      <label>Signaling
+        <select id="signalMode">
+          <option value="worker">Private Cloudflare Worker (recommended)</option>
+          <option value="public">Public broker fallback (less private)</option>
+        </select>
+      </label>
+      <label>Worker WebSocket URL
+        <input id="signalUrl" maxlength="200" placeholder="wss://opcord-signaling.yourname.workers.dev">
+      </label>
+      <p class="hint" id="signalHint">Worker only relays connection setup. It never receives your messages or voice.</p>
+    </details>
+    <p class="privacy-note">🔒 Voice is peer-to-peer encrypted. Text is AES-GCM encrypted with your invite code and sent peer-to-peer — no server stores messages.</p>
+    <p id="joinError" class="error" role="alert"></p>
+  </main>
+</div>
+
+<div id="app" class="app hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="server-head">
+      <div class="logo small">O</div>
+      <div><strong>Private Room</strong><div class="sub" id="memberCount">1 member</div></div>
+      <button id="closeSidebar" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
+    </div>
+    <div class="invite-box">
+      <div class="label">Invite code — share privately</div>
+      <div class="row"><code id="inviteCode"></code><button id="copyBtn" class="btn small">Copy</button></div>
+    </div>
+    <nav>
+      <div class="label">Text channels</div>
+      <button class="channel active" data-text="general"># general</button>
+      <button class="channel" data-text="random"># random</button>
+      <div class="label">Voice channels</div>
+      <button class="channel voice" data-vc="Lounge">🔊 Lounge</button>
+      <button class="channel voice" data-vc="Gaming VC">🔊 Gaming VC</button>
+      <div id="voiceMembers" class="voice-members"></div>
+    </nav>
+    <div class="me-bar">
+      <div class="avatar" id="myAvatar">?</div>
+      <div class="me-info"><strong id="myName"></strong><div class="sub" id="myStatus">Not in VC</div></div>
+      <button id="muteBtn" class="icon-btn" title="Mute">🎤</button>
+      <button id="deafenBtn" class="icon-btn" title="Deafen">🎧</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="openSidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+      <strong id="channelTitle"># general</strong>
+      <span class="lock" title="Encrypted peer-to-peer">🔒 E2E text</span>
+      <span class="spacer"></span>
+      <button id="membersBtn" class="icon-btn mobile-only" aria-label="Members">👥</button>
+      <button id="leaveBtn" class="btn small danger">Leave</button>
+    </header>
+    <section id="messages" class="messages" aria-live="polite"></section>
+    <div id="vcBar" class="vc-bar hidden">
+      <span id="vcLabel">🔊 Lounge</span>
+      <button id="pttBtn" class="btn small">Hold to talk</button>
+      <label class="toggle"><input type="checkbox" id="openMic"> Open mic</label>
+      <button id="disconnectVc" class="btn small danger">Disconnect</button>
+    </div>
+    <form id="composer" class="composer">
+      <input id="messageInput" maxlength="1000" autocomplete="off" placeholder="Message #general (encrypted)">
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </main>
+
+  <aside id="members" class="members">
+    <div class="label">Members</div>
+    <div id="memberList"></div>
+    <p class="hint">Only people with the invite code can join. Anyone with the code can read this room — share it privately.</p>
+  </aside>
+</div>
+<div id="audioSink" class="hidden"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
