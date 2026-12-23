@@ -2,7 +2,6 @@ name = "opcord-signaling"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
-preview_urls = false
 
 # Set this to your GitHub Pages origin after deploying, e.g.
 # ALLOWED_ORIGINS = "https://hagmulla.github.io"
