@@ -1,0 +1,18 @@
+name = "opcord-signaling"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Set this to your GitHub Pages origin after deploying, e.g.
+# ALLOWED_ORIGINS = "https://hagmulla.github.io"
+# Multiple origins: comma-separated. Empty = allow any origin (dev only).
+[vars]
+ALLOWED_ORIGINS = ""
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
